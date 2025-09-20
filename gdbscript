@@ -1,5 +1,0 @@
-set kernel-vmmap none
-target remote :1234
-
-tb kmain
-c
