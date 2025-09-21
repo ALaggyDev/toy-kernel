@@ -77,6 +77,7 @@ override CFLAGS += \
     -m64 \
     -march=x86-64 \
     -mabi=sysv \
+    -masm=intel \
     -mno-80387 \
     -mno-mmx \
     -mno-sse \

@@ -73,9 +73,9 @@ static void test_serial()
 
 static void test_interrupt()
 {
-    // asm volatile("int $0x2");
+    // asm volatile("int 0x2");
     asm volatile(
-        "mov $1, %rax\n\t"
+        "mov %rax, 1\n\t"
         "xor %rcx, %rcx\n\t"
         "div %rcx\n\t");
 }
