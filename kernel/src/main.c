@@ -34,11 +34,18 @@ __attribute__((used, section(".limine_requests"))) volatile struct limine_hhdm_r
 __attribute__((used, section(".limine_requests_end"))) static volatile LIMINE_REQUESTS_END_MARKER;
 
 // Halt and catch fire function.
-__attribute__((noreturn)) static void hcf(void)
+__attribute__((noreturn)) void hcf(void)
 {
     for (;;) {
         asm("hlt");
     }
+}
+
+extern void idt_init();
+
+static void do_init()
+{
+    idt_init();
 }
 
 static void test_page()
@@ -64,10 +71,20 @@ static void test_serial()
     serial_printf("Number: %p\n", &a);
 }
 
+static void test_interrupt()
+{
+    // asm volatile("int $0x2");
+    asm volatile(
+        "mov $1, %rax\n\t"
+        "xor %rcx, %rcx\n\t"
+        "div %rcx\n\t");
+}
+
 static void test()
 {
     test_page();
     test_serial();
+    test_interrupt();
 }
 
 // The following will be our kernel's entry point.
@@ -84,6 +101,9 @@ void kmain()
     if (memmap_request.response == NULL || hhdm_request.response == NULL) {
         hcf();
     }
+
+    // Initialize kernel.
+    do_init();
 
     test();
 

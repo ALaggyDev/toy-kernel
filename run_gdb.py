@@ -5,6 +5,8 @@ from pwnlib.tubes.process import process
 from pwnlib import gdb
 import os
 
+# -s -S -nographic
+# -s -S -display none -d int -no-shutdown -no-reboot -monitor stdio
 qemu_process = process(
     ["make", "run"], ignore_environ=False, env={"QEMUFLAGS": "-s -S -nographic"}
 )
