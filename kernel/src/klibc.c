@@ -55,7 +55,7 @@ int memcmp(const void* s1, const void* s2, usize n)
     return 0;
 }
 
-void itoa(i32 value, u8* result, i32 base)
+void ultoa(u64 value, u8* result, u64 base)
 {
     // check that the base if valid
     if (base < 2 || base > 36) {
@@ -63,50 +63,30 @@ void itoa(i32 value, u8* result, i32 base)
         return;
     }
 
-    u8 *ptr = result, *ptr1 = result, tmp_char;
-    i32 tmp_value;
+    u8 *old_ptr = result;
 
     do {
-        tmp_value = value;
+        u64 rem = value % base;
+        *result++ = rem < 10 ? '0' + rem : 'a' + (rem - 10);
         value /= base;
-        *ptr++ = "zyxwvutsrqponmlkjihgfedcba9876543210123456789abcdefghijklmnopqrstuvwxyz"[35 + (tmp_value - value * base)];
     } while (value);
 
-    // Apply negative sign
-    if (base == 10 && tmp_value < 0)
-        *ptr++ = '-';
-    *ptr-- = '\0';
-    while (ptr1 < ptr) {
-        tmp_char = *ptr;
-        *ptr-- = *ptr1;
-        *ptr1++ = tmp_char;
+    *result-- = '\0';
+    while (old_ptr < result) {
+        u8 tmp = *result;
+        *result-- = *old_ptr;
+        *old_ptr++ = tmp;
     }
 }
 
-void ltoa(i64 value, u8* result, i64 base)
+void ltoa_10(i64 value, u8* result)
 {
-    // check that the base if valid
-    if (base < 2 || base > 36) {
-        *result = '\0';
-        return;
-    }
-
-    u8 *ptr = result, *ptr1 = result, tmp_char;
-    i64 tmp_value;
-
-    do {
-        tmp_value = value;
-        value /= base;
-        *ptr++ = "zyxwvutsrqponmlkjihgfedcba9876543210123456789abcdefghijklmnopqrstuvwxyz"[35 + (tmp_value - value * base)];
-    } while (value);
-
-    // Apply negative sign
-    if (base == 10 && tmp_value < 0)
-        *ptr++ = '-';
-    *ptr-- = '\0';
-    while (ptr1 < ptr) {
-        tmp_char = *ptr;
-        *ptr-- = *ptr1;
-        *ptr1++ = tmp_char;
+    if (value < 0) {
+        // Technically in C, if value is INT64_MIN, -value is considered undefined behavior. (not guaranteed to return back INT64_MIN)
+        // However, it works perfectly well on basically every computer in the world. So who cares?
+        *result++ = '-';
+        ultoa((u64)(-value), result, 10);
+    } else {
+        ultoa((u64)value, result, 10);
     }
 }

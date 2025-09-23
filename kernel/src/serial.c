@@ -1,6 +1,6 @@
 #include "io.h"
-#include "prelude.h"
 #include "klibc.h"
+#include "prelude.h"
 #include <stdarg.h>
 
 #define PORT 0x3f8 // COM1
@@ -88,22 +88,21 @@ void serial_printf(const char* fmt, ...)
             } else if (*p == 'd') {
                 int num = va_arg(args, int);
                 char buffer[12]; // Enough for 32-bit int
-                itoa(num, buffer, 10);
+                ltoa_10((i64)num, buffer);
                 serial_puts(buffer);
             } else if (*p == 'x') {
                 int num = va_arg(args, int);
                 char buffer[9]; // Enough for 32-bit hex
-                itoa(num, buffer, 16);
+                ultoa(num, buffer, 16);
                 serial_puts(buffer);
             } else if (*p == 'p') {
                 void* ptr = va_arg(args, void*);
                 char buffer[17];
-                // TODO: Fix this! This should be unsigned!
-                ltoa((u64)ptr, buffer, 16);
-                serial_puts("0x");
+                ultoa((u64)ptr, buffer, 16);
+                serial_write('0');
+                serial_write('x');
                 serial_puts(buffer);
-            }
-             else {
+            } else {
                 serial_write('%');
                 serial_write(*p);
             }
