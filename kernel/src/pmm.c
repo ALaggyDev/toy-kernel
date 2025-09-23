@@ -3,7 +3,6 @@
 #include "prelude.h"
 
 extern volatile struct limine_memmap_request memmap_request;
-extern volatile struct limine_hhdm_request hhdm_request;
 
 // Pointer to the current usable memory map entry
 static struct limine_memmap_entry** cur_entry = NULL;
@@ -22,7 +21,7 @@ static void* free_top = NULL;
 //             cur_offset = 0;
 
 //             while (cur_offset < (*cur_entry)->length) {
-//                 void* new_page = (void*)(hhdm_request.response->offset) + (*cur_entry)->base + cur_offset;
+//                 void* new_page = (void*)p2v((*cur_entry)->base + cur_offset);
 //                 cur_offset += PAGE_SIZE;
 //                 yield new_page;
 //             }
@@ -46,7 +45,7 @@ static void* find_new_page()
     while (*cur_entry != NULL) {
         // If there are pages left in this entry
         if (cur_offset < (*cur_entry)->length) {
-            void* new_page = (void*)(hhdm_request.response->offset) + (*cur_entry)->base + cur_offset;
+            void* new_page = (void*)p2v((*cur_entry)->base + cur_offset);
             cur_offset += PAGE_SIZE;
             return new_page;
         }

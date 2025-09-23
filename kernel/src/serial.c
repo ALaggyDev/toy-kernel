@@ -98,6 +98,7 @@ void serial_printf(const char* fmt, ...)
             } else if (*p == 'p') {
                 void* ptr = va_arg(args, void*);
                 char buffer[17];
+                // TODO: Fix this! This should be unsigned!
                 ltoa((u64)ptr, buffer, 16);
                 serial_puts("0x");
                 serial_puts(buffer);

@@ -15,9 +15,6 @@ __attribute__((used, section(".limine_requests"))) static volatile LIMINE_BASE_R
 // be made volatile or equivalent, _and_ they should be accessed at least
 // once or marked as used with the "used" attribute as done here.
 
-// Request start marker
-__attribute__((used, section(".limine_requests_start"))) static volatile LIMINE_REQUESTS_START_MARKER;
-
 // Requests
 
 __attribute__((used, section(".limine_requests"))) volatile struct limine_memmap_request memmap_request = {
@@ -30,8 +27,27 @@ __attribute__((used, section(".limine_requests"))) volatile struct limine_hhdm_r
     .revision = 0
 };
 
+// Request start marker
+__attribute__((used, section(".limine_requests_start"))) static volatile LIMINE_REQUESTS_START_MARKER;
+
 // Request end marker
 __attribute__((used, section(".limine_requests_end"))) static volatile LIMINE_REQUESTS_END_MARKER;
+
+// The HHDM offset, used for translation between physical and virtual addresses.
+u64 hhdm_offset;
+
+extern int serial_init();
+extern void idt_init();
+extern void paging_init();
+
+static void do_init()
+{
+    serial_init();
+    idt_init();
+    paging_init();
+}
+
+extern void do_test();
 
 // Halt and catch fire function.
 __attribute__((noreturn)) void hcf(void)
@@ -39,52 +55,6 @@ __attribute__((noreturn)) void hcf(void)
     for (;;) {
         asm("hlt");
     }
-}
-
-extern void idt_init();
-
-static void do_init()
-{
-    idt_init();
-}
-
-static void test_page()
-{
-    void* page_a = pmm_malloc();
-    void* page_b = pmm_malloc();
-    void* page_c = pmm_malloc();
-
-    pmm_free(page_b);
-    pmm_free(page_a);
-    pmm_free(page_c);
-
-    pmm_malloc();
-    pmm_malloc();
-}
-
-static void test_serial()
-{
-    serial_init();
-    serial_puts("Hello, World!\n");
-    serial_printf("Hello %c %s\n", 'b', "String");
-    int a = 42;
-    serial_printf("Number: %p\n", &a);
-}
-
-static void test_interrupt()
-{
-    // asm volatile("int 0x2");
-    asm volatile(
-        "mov %rax, 1\n\t"
-        "xor %rcx, %rcx\n\t"
-        "div %rcx\n\t");
-}
-
-static void test()
-{
-    test_page();
-    test_serial();
-    test_interrupt();
 }
 
 // The following will be our kernel's entry point.
@@ -102,10 +72,13 @@ void kmain()
         hcf();
     }
 
+    // Get the HHDM offset.
+    hhdm_offset = hhdm_request.response->offset;
+
     // Initialize kernel.
     do_init();
 
-    test();
+    do_test();
 
     // We're done, just hang...
     hcf();
