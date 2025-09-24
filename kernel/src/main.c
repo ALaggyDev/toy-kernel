@@ -37,12 +37,14 @@ __attribute__((used, section(".limine_requests_end"))) static volatile LIMINE_RE
 u64 hhdm_offset;
 
 extern int serial_init();
+extern void gdt_init();
 extern void idt_init();
 extern void paging_init();
 
 static void do_init()
 {
     serial_init();
+    gdt_init();
     idt_init();
     paging_init();
 }

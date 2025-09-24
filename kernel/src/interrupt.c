@@ -19,7 +19,7 @@ typedef struct {
 
 static idtr_t idtr;
 
-#define GDT_OFFSET_KERNEL_CODE 0x28
+#define GDT_OFFSET_KERNEL_CODE 0x08
 
 void idt_set_descriptor(u8 vector, void* isr, u8 flags)
 {
