@@ -3,7 +3,7 @@
 
 typedef u64 page_entry_t; // Page Table Entry
 
-typedef __attribute__((aligned(PAGE_SIZE))) struct _page_table {
+typedef __attribute__((aligned(PAGE_SIZE))) struct {
     page_entry_t entries[512];
 } page_table_t;
 

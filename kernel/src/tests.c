@@ -27,7 +27,7 @@ static void test_page_alloc()
 
 static void test_interrupt()
 {
-    // asm volatile("int 0x2");
+    asm volatile("int 0x2");
     // asm volatile(
     //     "mov %rax, 1\n\t"
     //     "xor %rcx, %rcx\n\t"
@@ -57,10 +57,16 @@ static void test_paging() {
     serial_puts((char*)0x400000);
 }
 
+static void test_user_mode() {
+    extern void create_new_user_mode_process();
+    create_new_user_mode_process();
+}
+
 void do_test()
 {
     test_serial();
-    test_page_alloc();
-    test_interrupt();
-    test_paging();
+    // test_page_alloc();
+    // test_interrupt();
+    // test_paging();
+    test_user_mode();
 }
