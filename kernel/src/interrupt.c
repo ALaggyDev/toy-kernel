@@ -10,7 +10,9 @@ typedef struct {
     u32 reserved; // Set to zero
 } __attribute__((packed)) idt_entry_t;
 
-__attribute__((aligned(0x10))) static idt_entry_t idt[256]; // Create an array of IDT entries; aligned for performance
+#define IDT_MAX_DESCRIPTORS 256
+
+__attribute__((aligned(0x10))) static idt_entry_t idt[IDT_MAX_DESCRIPTORS]; // Create an array of IDT entries; aligned for performance
 
 typedef struct {
     u16 limit;
@@ -34,10 +36,9 @@ void idt_set_descriptor(u8 vector, void* isr, u8 flags)
     descriptor->reserved = 0;
 }
 
-#define IDT_MAX_DESCRIPTORS 256
-
 #define ISR_COUNT 22
 extern void* isr_table[];
+extern void isr_128();
 
 void idt_init()
 {
@@ -45,8 +46,10 @@ void idt_init()
     idtr.limit = (uint16_t)sizeof(idt_entry_t) * IDT_MAX_DESCRIPTORS - 1;
 
     for (uint8_t vector = 0; vector < ISR_COUNT; vector++) {
-        idt_set_descriptor(vector, isr_table[vector], 0x8E);
+        idt_set_descriptor(vector, isr_table[vector], 0b10001110);
     }
+
+    idt_set_descriptor(0x80, (void*)isr_128, 0b11101110); // user-mode callable
 
     __asm__ volatile("lidt %0" : : "m"(idtr)); // load the new IDT
     __asm__ volatile("sti"); // set the interrupt flag

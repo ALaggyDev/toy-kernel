@@ -25,7 +25,7 @@ void create_new_user_mode_process()
     // Setup code page.
     void* code_page = pmm_calloc();
     // *(u32*)code_page = 0xfceb90f3; // pause; jmp 0x0
-    *(u32*)code_page = 0xf4; // hlt
+    *(u32*)code_page = 0xf480cd; // int 0x80; hlt
     page_table_set_entry(page_table, code_addr, (u64)code_page, 0b111, false); // present + rw + user
 
     // Setup user stack page.

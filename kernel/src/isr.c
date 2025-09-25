@@ -1,6 +1,5 @@
 #include "prelude.h"
 
-extern void serial_printf(const char* fmt, ...);
 extern __attribute__((noreturn)) void hcf();
 
 static char* interrupt_names[] = {
@@ -166,6 +165,11 @@ __attribute__((interrupt)) static void isr_21(struct interrupt_frame* frame, u64
 {
     serial_printf("Received interrupt: %s\n", interrupt_names[21]);
     hcf();
+}
+
+__attribute__((interrupt)) void isr_128(struct interrupt_frame* frame)
+{
+    serial_puts("int 0x80 (syscall) received!\n");
 }
 
 void* isr_table[] = {
