@@ -2,14 +2,7 @@
 #include "prelude.h"
 #include "tss.h"
 #include "pmm.h"
-
-typedef struct {
-    u64 rip;
-    u64 cs;
-    u64 rflags;
-    u64 rsp;
-    u64 ss;
-} cpu_state_t;
+#include "isr.h"
 
 extern tss_t tss;
 
@@ -37,7 +30,24 @@ void create_new_user_mode_process()
     // TODO: Map it into the page table.
     
     tss.rsp0 = (u64)kstack_page + PAGE_SIZE;
-    *((cpu_state_t*)(kstack_page + PAGE_SIZE) - 1) = (cpu_state_t) {
+    *((interrupt_state_t*)(kstack_page + PAGE_SIZE) - 1) = (interrupt_state_t) {
+        .rax = 0,
+        .rbx = 0,
+        .rcx = 0,
+        .rdx = 0,
+        .rsi = 0,
+        .rdi = 0,
+        .rbp = 0,
+        .r8 = 0,
+        .r9 = 0,
+        .r10 = 0,
+        .r11 = 0,
+        .r12 = 0,
+        .r13 = 0,
+        .r14 = 0,
+        .r15 = 0,
+
+        .err_code = 0,
         .rip = code_addr,
         .cs = 0x18 | 3,
         .rflags = 0x202,
@@ -49,10 +59,10 @@ void create_new_user_mode_process()
     asm volatile("mov %%cr3, %0" : : "r"(v2p((u64)page_table)));
 
     // Switch to user mode.
-    u64 rsp = (u64)kstack_page + PAGE_SIZE - sizeof(cpu_state_t);
+    u64 rsp = (u64)kstack_page + PAGE_SIZE - sizeof(interrupt_state_t);
     asm volatile(
         "mov %%rsp, %0\n\t"
-        "iretq\n\t"
+        "jmp common_exit\n\t"
         :
         : "r"(rsp));
 }

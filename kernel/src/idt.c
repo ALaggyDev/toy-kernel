@@ -38,7 +38,7 @@ void idt_set_descriptor(u8 vector, void* isr, u8 flags)
 
 #define ISR_COUNT 22
 extern void* isr_table[];
-extern void isr_128();
+extern void isr_syscall();
 
 void idt_init()
 {
@@ -49,7 +49,7 @@ void idt_init()
         idt_set_descriptor(vector, isr_table[vector], 0b10001110);
     }
 
-    idt_set_descriptor(0x80, (void*)isr_128, 0b11101110); // user-mode callable
+    idt_set_descriptor(0x80, (void*)isr_syscall, 0b11101110); // user-mode callable
 
     __asm__ volatile("lidt %0" : : "m"(idtr)); // load the new IDT
     __asm__ volatile("sti"); // set the interrupt flag
