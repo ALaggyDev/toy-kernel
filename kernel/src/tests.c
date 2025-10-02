@@ -5,10 +5,10 @@
 
 static void test_serial()
 {
-    serial_puts("Hello, World!\n");
-    serial_printf("Hello %c %s\n", 'b', "String");
+    printk("Hello, World!\n");
+    printk("Hello %c %s\n", 'b', "String");
     int a = 42;
-    serial_printf("Number: %p\n", &a);
+    printk("Number: %p\n", &a);
 }
 
 static void test_page_alloc()
@@ -51,10 +51,10 @@ static void test_paging() {
     asm volatile("mov %%cr3, %0" : : "r"(v2p((u64)page_table)));
 
     // Check if we can access the new pages.
-    serial_puts((char*)0x400000);
-    serial_puts((char*)0x800000);
+    printk("%s", (char*)0x400000);
+    printk("%s", (char*)0x800000);
     memcpy((char*)0x400000, "And we can modify the page!\n", 29);
-    serial_puts((char*)0x400000);
+    printk("%s", (char*)0x400000);
 }
 
 static void test_user_mode() {

@@ -2,7 +2,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include "serial.h"
 
 typedef uint8_t u8;
 typedef uint16_t u16;
@@ -30,3 +29,6 @@ static inline u64 v2p(u64 vaddr)
     extern u64 hhdm_offset;
     return vaddr - hhdm_offset;
 }
+
+extern void serial_printf(const char* fmt, ...);
+#define printk serial_printf
