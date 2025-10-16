@@ -23,12 +23,12 @@ isr_syscall:
 
     cld    ; C code following the sysV ABI requires DF to be clear on function entry
 
-    mov rdi, rsp        ; first argument: pointer to registers struct
     sub rsp, 8         ; align stack to 16 bytes
+    mov rdi, rsp        ; first argument: pointer to registers struct
     call handle_syscall
-    add rsp, 8         ; restore stack
 
 common_exit:
+    add rsp, 8         ; restore stack
     pop rax
     pop rbx
     pop rcx

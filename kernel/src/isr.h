@@ -2,6 +2,8 @@
 #include "prelude.h"
 
 typedef struct {
+    u64 padding;
+
     u64 rax;
     u64 rbx;
     u64 rcx;

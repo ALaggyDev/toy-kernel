@@ -2,6 +2,7 @@
 #include "serial.h"
 #include "paging.h"
 #include "klibc.h"
+#include "task.h"
 
 static void test_serial()
 {
@@ -57,9 +58,19 @@ static void test_paging() {
     printk("%s", (char*)0x400000);
 }
 
-static void test_user_mode() {
-    extern void create_new_user_mode_process();
-    create_new_user_mode_process();
+static void test_task() {
+    extern task_t* actual_create_task_1();
+    extern task_t* actual_create_task_2();
+    extern void switch_to(task_t* task);
+    extern task_t* TASKS[];
+
+    task_t* task_1 = actual_create_task_1();
+    task_t* task_2 = actual_create_task_2();
+
+    TASKS[0] = task_1;
+    TASKS[1] = task_2;
+
+    switch_to(task_1);
 }
 
 void do_test()
@@ -68,5 +79,5 @@ void do_test()
     // test_page_alloc();
     // test_interrupt();
     // test_paging();
-    test_user_mode();
+    test_task();
 }
