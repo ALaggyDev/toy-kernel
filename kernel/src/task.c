@@ -1,8 +1,9 @@
 #include "task.h"
 #include "isr.h"
 #include "paging.h"
-#include "pmm.h"
+#include "page_allocator.h"
 #include "tss.h"
+#include "klibc.h"
 
 extern tss_t tss;
 
@@ -20,7 +21,7 @@ void init_new_task(task_t* task, u64 rip, u64 rsp)
     task->addr_space = alloc_empty_page_table();
     page_table_map_kernel_pages(task->addr_space);
 
-    task->kstack_end = (u64)pmm_malloc() + KSTACK_SIZE;
+    task->kstack_end = (u64)alloc_page() + KSTACK_SIZE;
     task->kstack_len = KSTACK_SIZE;
 
     interrupt_state_t* state = (interrupt_state_t*)(task->kstack_end) - 1;
@@ -54,7 +55,7 @@ void init_new_task(task_t* task, u64 rip, u64 rsp)
 
 task_t* actual_create_task_1()
 {
-    task_t* task = pmm_malloc(); // Wasteful
+    task_t* task = alloc_page(); // Wasteful
 
     u64 code_addr = 0x400000; // User-space code address.
     u64 ustack_addr = 0x800000 - PAGE_SIZE; // User-space
@@ -62,12 +63,14 @@ task_t* actual_create_task_1()
     init_new_task(task, code_addr, ustack_addr + PAGE_SIZE);
 
     // Setup user code page.
-    void* code_page = pmm_calloc();
+    void* code_page = alloc_page();
+    memset(code_page, 0, PAGE_SIZE);
     *(u64*)code_page = 0x80cd80cd01b0; // mov al, 1; int 0x80; int 0x80
     page_table_set_entry(task->addr_space, code_addr, (u64)code_page, 0b111, false); // present + rw + user
 
     // Setup user stack page.
-    void* ustack_page = pmm_calloc(); // Only 1 page for now. We will fix this later.
+    void* ustack_page = alloc_pages(1);
+    memset(ustack_page, 0, 2 * PAGE_SIZE);
     page_table_set_entry(task->addr_space, ustack_addr, (u64)ustack_page, 0b111, false); // present + rw + user
 
     return task;
@@ -75,7 +78,7 @@ task_t* actual_create_task_1()
 
 task_t* actual_create_task_2()
 {
-    task_t* task = pmm_malloc(); // Wasteful
+    task_t* task = alloc_page(); // Wasteful
 
     u64 code_addr = 0x500000; // User-space code address.
     u64 ustack_addr = 0x900000 - PAGE_SIZE; // User-space
@@ -83,12 +86,14 @@ task_t* actual_create_task_2()
     init_new_task(task, code_addr, ustack_addr + PAGE_SIZE);
 
     // Setup user code page.
-    void* code_page = pmm_calloc();
+    void* code_page = alloc_page();
+    memset(code_page, 0, PAGE_SIZE);
     *(u64*)code_page = 0x80cd01b080cd01b0; // mov al, 1; int 0x80; mov al, 1; int 0x80
     page_table_set_entry(task->addr_space, code_addr, (u64)code_page, 0b111, false); // present + rw + user
 
     // Setup user stack page.
-    void* ustack_page = pmm_calloc(); // Only 1 page for now. We will fix this later.
+    void* ustack_page = alloc_pages(1);
+    memset(ustack_page, 0, 2 * PAGE_SIZE);
     page_table_set_entry(task->addr_space, ustack_addr, (u64)ustack_page, 0b111, false); // present + rw + user
 
     return task;

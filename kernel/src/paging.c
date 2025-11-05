@@ -1,5 +1,6 @@
 #include "paging.h"
-#include "pmm.h"
+#include "page_allocator.h"
+#include "klibc.h"
 
 // The proper Intel naming for these paging structures are: (in order)
 //    Page Map Level 4 (PML4)
@@ -30,7 +31,9 @@ page_entry_t construct_pe_t(u64 paddr, u64 flags, bool execute_disable)
 // Allocates and returns the virtual address of the new empty page table.
 page_table_t* alloc_empty_page_table()
 {
-    return (page_table_t*)pmm_calloc();
+    void* page = alloc_page();
+    memset(page, 0, PAGE_SIZE);
+    return (page_table_t*)page;
 }
 
 // Maps a virtual page in the address space to a physical page (given in virtual address) with the given flags.

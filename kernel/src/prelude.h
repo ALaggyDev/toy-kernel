@@ -30,5 +30,8 @@ static inline u64 v2p(u64 vaddr)
     return vaddr - hhdm_offset;
 }
 
+#define PREV_ALIGN(addr, align) ((addr) & ~((align) - 1))
+#define NEXT_ALIGN(addr, align) (((addr) + (align) - 1) & ~((align) - 1))
+
 extern void serial_printf(const char* fmt, ...);
 #define printk serial_printf

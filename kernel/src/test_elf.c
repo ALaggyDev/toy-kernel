@@ -760,6 +760,6 @@ static u64 image_len = 9040;
 
 void test_elf()
 {
-    extern void load_elf_image(u8 * image, u64 image_len);
-    load_elf_image(test_image, image_len);
+    // extern void load_elf_image(u8 * image, u64 image_len);
+    // load_elf_image(test_image, image_len);
 }

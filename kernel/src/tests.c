@@ -1,5 +1,5 @@
-#include "pmm.h"
 #include "serial.h"
+#include "page_allocator.h"
 #include "paging.h"
 #include "klibc.h"
 #include "task.h"
@@ -14,16 +14,15 @@ static void test_serial()
 
 static void test_page_alloc()
 {
-    void* page_a = pmm_malloc();
-    void* page_b = pmm_malloc();
-    void* page_c = pmm_malloc();
+    void* page_1 = alloc_page();
+    void* page_2 = alloc_page();
+    void* page_3 = alloc_page();
 
-    pmm_free(page_b);
-    pmm_free(page_a);
-    pmm_free(page_c);
+    printk("Allocated pages: %p, %p, %p\n", page_1, page_2, page_3);
 
-    pmm_malloc();
-    pmm_malloc();
+    free_page(page_2);
+    free_page(page_1);
+    free_page(page_3);
 }
 
 static void test_interrupt()
@@ -36,9 +35,9 @@ static void test_interrupt()
 }
 
 static void test_paging() {
-    void* dummy_page_1 = pmm_malloc();
+    void* dummy_page_1 = alloc_page();
     memcpy(dummy_page_1, "Here's the first page!\n", 24);
-    void* dummy_page_2 = pmm_malloc();
+    void* dummy_page_2 = alloc_page();
     memcpy(dummy_page_2, "Paging works!\n", 15);
 
     // Create a new page table.
@@ -75,9 +74,9 @@ static void test_task() {
 void do_test()
 {
     test_serial();
-    // test_page_alloc();
+    test_page_alloc();
     // test_interrupt();
-    // test_paging();
+    test_paging();
     // test_task();
     extern void test_elf();
     test_elf();
