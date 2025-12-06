@@ -1,8 +1,18 @@
-# Limine C Template
+# Toy C kernel No. 1
 
-This repository will demonstrate how to set up a basic x86-64 kernel in C using Limine.
+My simple toy kernel written in C. I have abandoned this kernel and started writing a new kernel from scratch in Rust, and you can find it in [here](https://github.com/ALaggyDev/Elytra-OS).
 
-It is recommended to cross reference the contents of this repository with [the Limine Bare Bones](https://osdev.wiki/wiki/Limine_Bare_Bones) OSDev wiki page.
+Progress:
+- [x] Serial output
+- [x] GDT
+- [x] IDT
+- [x] Buddy allocator
+- [ ] Slab allocator
+- [x] Basic paging
+- [x] Basic task support and context switching
+- [x] Basic ELF loading
+- [ ] Syscalls
+- [ ] User mode
 
 ## How to use this?
 
