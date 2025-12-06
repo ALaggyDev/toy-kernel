@@ -165,3 +165,11 @@ enum Elf_PFs {
     PF_W = 1 << 1,
     PF_R = 1 << 2,
 };
+
+bool elf_loader_check_len(u64 image_len, u64 offset, u64 size);
+bool elf_loader_new(ElfLoader* loader, u8* image, u64 image_len);
+Elf64_Ehdr* elf_loader_get_header(ElfLoader* loader);
+u16 elf_loader_get_program_header_count(ElfLoader* loader);
+Elf64_Phdr* elf_loader_get_program_header(ElfLoader* loader, u16 index);
+u16 elf_loader_get_section_header_count(ElfLoader* loader);
+Elf64_Shdr* elf_loader_get_section_header(ElfLoader* loader, u16 index);

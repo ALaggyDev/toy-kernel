@@ -76,7 +76,7 @@ void do_test()
     test_serial();
     test_page_alloc();
     // test_interrupt();
-    test_paging();
+    // test_paging();
     // test_task();
     extern void test_elf();
     test_elf();

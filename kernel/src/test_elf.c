@@ -1,6 +1,10 @@
 #include "elf.h"
+#include "isr.h"
+#include "klibc.h"
+#include "page_allocator.h"
+#include "task.h"
 
-static u8 test_image[] = {
+static u8 image[] = {
     0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x3e, 0x00, 0x01, 0x00, 0x00, 0x00,
     0x00, 0x10, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
@@ -758,8 +762,74 @@ static u8 test_image[] = {
 };
 static u64 image_len = 9040;
 
+#define USTACK_ADDR 0x0000800000000000 - 3 * PAGE_SIZE
+
 void test_elf()
 {
-    // extern void load_elf_image(u8 * image, u64 image_len);
-    // load_elf_image(test_image, image_len);
+    // Load ELF image
+
+    ElfLoader loader;
+    if (!elf_loader_new(&loader, image, image_len)) {
+        printk("ELF loader initialization failed\n");
+        return;
+    }
+
+    // Create new task
+
+    extern void init_new_task(task_t * task, u64 rip, u64 rsp);
+
+    task_t* task = alloc_page(0); // WASTEFUl
+    init_new_task(task, 0, 0);
+
+    // Map ELF segments into task's address space
+
+    u16 num_ph = elf_loader_get_program_header_count(&loader);
+    for (u16 i = 0; i < num_ph; i++) {
+        Elf64_Phdr* phdr = elf_loader_get_program_header(&loader, i);
+        if (phdr == NULL) {
+            printk("Failed to get program header %u\n", i);
+            return;
+        }
+
+        if (phdr->p_type != PT_LOAD) {
+            continue; // Skip non-loadable segments
+        }
+
+        if (phdr->p_align != PAGE_SIZE) {
+            printk("Program header %u has unsupported alignment %llu\n", i, phdr->p_align);
+            return;
+        }
+
+        if (!elf_loader_check_len(loader.length, phdr->p_offset, phdr->p_filesz)) {
+            printk("Program header %u has invalid file size\n", i);
+            return;
+        }
+
+        u64 seg_offset = phdr->p_vaddr % PAGE_SIZE;
+        u64 seg_start = phdr->p_vaddr - seg_offset;
+        u64 num_pages = (seg_offset + phdr->p_memsz + PAGE_SIZE - 1) / PAGE_SIZE;
+
+        void* pages = alloc_pages(LOG2_CEIL(num_pages));
+        memset(pages, 0, seg_offset);
+        memcpy(pages + seg_offset, image + phdr->p_offset, phdr->p_filesz);
+        memset(pages + seg_offset + phdr->p_filesz, 0, num_pages * PAGE_SIZE - seg_offset - phdr->p_filesz);
+
+        page_table_set_entries(task->addr_space, seg_start, (u64)pages, num_pages, 0b111, false);
+    }
+
+    interrupt_state_t* state = (interrupt_state_t*)(task->kstack_end) - 1;
+
+    // Create user stack
+    void* ustack = alloc_pages(1); // 2 pages
+    memset(ustack, 0, 2 * PAGE_SIZE);
+    page_table_set_entries(task->addr_space, USTACK_ADDR, (u64)ustack, 2, 0b111, false);
+    state->rsp = USTACK_ADDR + 2 * PAGE_SIZE;
+
+    // Set rip to entry point
+    state->rip = elf_loader_get_header(&loader)->e_entry;
+
+    // Switch to new task
+
+    extern void switch_to(task_t * task);
+    switch_to(task);
 }

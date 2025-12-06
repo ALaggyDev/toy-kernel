@@ -32,6 +32,8 @@ static inline u64 v2p(u64 vaddr)
 
 #define PREV_ALIGN(addr, align) ((addr) & ~((align) - 1))
 #define NEXT_ALIGN(addr, align) (((addr) + (align) - 1) & ~((align) - 1))
+#define LOG2_FLOOR(num) (63 - __builtin_clzll(num))
+#define LOG2_CEIL(num) (64 - __builtin_clzll((num) - 1))
 
 extern void serial_printf(const char* fmt, ...);
 #define printk serial_printf

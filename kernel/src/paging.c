@@ -58,6 +58,13 @@ void page_table_set_entry(page_table_t* table, u64 addr_space_vaddr, u64 page_va
     }
 }
 
+void page_table_set_entries(page_table_t* table, u64 addr_space_vaddr, u64 page_vaddr, u64 page_num, u64 flags, bool execute_disable)
+{
+    for (u64 i = 0; i < page_num; i++) {
+        page_table_set_entry(table, addr_space_vaddr + i * PAGE_SIZE, page_vaddr + i * PAGE_SIZE, flags, execute_disable);
+    }
+}
+
 // Maps the kernel address space into the given page table.
 void page_table_map_kernel_pages(page_table_t* table)
 {

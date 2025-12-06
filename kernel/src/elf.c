@@ -1,6 +1,6 @@
 #include "elf.h"
 
-static bool check_len(u64 image_len, u64 offset, u64 size)
+bool elf_loader_check_len(u64 image_len, u64 offset, u64 size)
 {
     // Overflow-safe length check
 
@@ -49,25 +49,28 @@ bool elf_loader_new(ElfLoader* loader, u8* image, u64 image_len)
         return false;
     }
 
-    *loader = (ElfLoader) {
-        .data = image,
-        .length = image_len,
-    };
+    loader->data = image;
+    loader->length = image_len;
     return true;
+}
+
+Elf64_Ehdr* elf_loader_get_header(ElfLoader* loader)
+{
+    return (Elf64_Ehdr*)loader->data;
 }
 
 u16 elf_loader_get_program_header_count(ElfLoader* loader)
 {
-    Elf64_Ehdr* ehdr = (Elf64_Ehdr*)loader->data;
+    Elf64_Ehdr* ehdr = elf_loader_get_header(loader);
     return ehdr->e_phnum;
 }
 
 Elf64_Phdr* elf_loader_get_program_header(ElfLoader* loader, u16 index)
 {
-    Elf64_Ehdr* ehdr = (Elf64_Ehdr*)loader->data;
+    Elf64_Ehdr* ehdr = elf_loader_get_header(loader);
 
     u64 phdr_offset = ehdr->e_phoff + ehdr->e_phentsize * index;
-    if (!check_len(loader->length, phdr_offset, sizeof(Elf64_Phdr))) {
+    if (!elf_loader_check_len(loader->length, phdr_offset, sizeof(Elf64_Phdr))) {
         // Program header out of bounds
         return NULL;
     }
@@ -77,16 +80,16 @@ Elf64_Phdr* elf_loader_get_program_header(ElfLoader* loader, u16 index)
 
 u16 elf_loader_get_section_header_count(ElfLoader* loader)
 {
-    Elf64_Ehdr* ehdr = (Elf64_Ehdr*)loader->data;
+    Elf64_Ehdr* ehdr = elf_loader_get_header(loader);
     return ehdr->e_shnum;
 }
 
 Elf64_Shdr* elf_loader_get_section_header(ElfLoader* loader, u16 index)
 {
-    Elf64_Ehdr* ehdr = (Elf64_Ehdr*)loader->data;
+    Elf64_Ehdr* ehdr = elf_loader_get_header(loader);
 
     u64 shdr_offset = ehdr->e_shoff + ehdr->e_shentsize * index;
-    if (!check_len(loader->length, shdr_offset, sizeof(Elf64_Shdr))) {
+    if (!elf_loader_check_len(loader->length, shdr_offset, sizeof(Elf64_Shdr))) {
         // Section header out of bounds
         return NULL;
     }

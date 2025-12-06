@@ -9,7 +9,6 @@ extern tss_t tss;
 
 static u64 total_id = 0;
 
-// KSTACK_SIZE must be equal to PAGE_SIZE for now
 #define KSTACK_SIZE PAGE_SIZE
 
 void init_new_task(task_t* task, u64 rip, u64 rsp)
